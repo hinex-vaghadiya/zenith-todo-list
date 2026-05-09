@@ -4,6 +4,7 @@ import { sounds } from './utils/sounds';
 
 // Layout Components
 import ResponsiveLayout from './components/layout/ResponsiveLayout';
+import PinLockScreen from './components/auth/PinLockScreen';
 
 // View Tabs Components
 import DashboardView from './components/views/DashboardView';
@@ -21,17 +22,28 @@ const App = () => {
   const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
   const [levelUpToast, setLevelUpToast] = useState({ active: false, level: 1 });
 
+  const [isLocked, setIsLocked] = useState(true);
+
   useEffect(() => {
-    const initializeApp = async () => {
-      try {
-        const userProfile = await api.auth.getMe();
-        setUser(userProfile);
-        fetchActiveTasks();
-      } catch (err) {
-        console.error('[PWA Auth] Failed to initialize:', err);
+    const validateToken = async () => {
+      const token = localStorage.getItem('zenith_token') || sessionStorage.getItem('zenith_token');
+      if (token) {
+        try {
+          const userProfile = await api.auth.getMe();
+          setUser(userProfile);
+          setIsLocked(false);
+          fetchActiveTasks();
+        } catch (err) {
+          console.warn('[PWA Auth] Stale local session, lock screen mounted.');
+          localStorage.removeItem('zenith_token');
+          sessionStorage.removeItem('zenith_token');
+          setIsLocked(true);
+        }
+      } else {
+        setIsLocked(true);
       }
     };
-    initializeApp();
+    validateToken();
   }, []);
 
   const fetchActiveTasks = async () => {
@@ -43,9 +55,18 @@ const App = () => {
     }
   };
 
+  const handleUnlock = (verifiedUser) => {
+    setUser(verifiedUser);
+    setIsLocked(false);
+    fetchActiveTasks();
+  };
+
   const handleLock = () => {
-    // Lock function disabled in this version
-    alert("Locking is disabled in public portfolio mode.");
+    localStorage.removeItem('zenith_token');
+    sessionStorage.removeItem('zenith_token');
+    setUser(null);
+    setTasks([]);
+    setIsLocked(true);
   };
 
   const handleSaveTask = async (taskData) => {
@@ -127,6 +148,10 @@ const App = () => {
   };
 
 
+
+  if (isLocked) {
+    return <PinLockScreen onUnlock={handleUnlock} />;
+  }
 
   return (
     <>
