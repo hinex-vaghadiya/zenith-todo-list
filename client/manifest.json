@@ -1,0 +1,18 @@
+{
+  "name": "Zenith Habit & Journey Tracker",
+  "short_name": "Zenith",
+  "description": "Premium, gamified mobile-first MERN PWA todo and habit tracker",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/11207/11207328.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
